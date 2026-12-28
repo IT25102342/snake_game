@@ -212,9 +212,33 @@
 });
 
     if (food) {
-      ctx.fillStyle = "#e53935";
-      ctx.fillRect(food.x, food.y, cell, cell);
-    }
+  const x = food.x;
+  const y = food.y;
+
+  // Apple
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.moveTo(x + 10, y + 18);
+  ctx.bezierCurveTo(x + 6, y + 18, x + 3, y + 14, x + 3, y + 10);
+  ctx.bezierCurveTo(x + 3, y + 6, x + 7, y + 5, x + 10, y + 8);
+  ctx.bezierCurveTo(x + 13, y + 5, x + 17, y + 6, x + 17, y + 10);
+  ctx.bezierCurveTo(x + 17, y + 14, x + 14, y + 18, x + 10, y + 18);
+  ctx.fill();
+
+  // Stem
+  ctx.strokeStyle = "#a16207";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 10, y + 7);
+  ctx.lineTo(x + 11, y + 3);
+  ctx.stroke();
+
+  // Leaf
+  ctx.fillStyle = "#4ade80";
+  ctx.beginPath();
+  ctx.ellipse(x + 14, y + 5, 3, 1.5, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+}
 
     scoreLabel.textContent = score;
     highScoreLabel.textContent = highScore;
