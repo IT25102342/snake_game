@@ -255,17 +255,62 @@
     highScoreLabel.textContent = highScore;
 
     if (gameOver) {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+      ctx.fillStyle = "rgba(3, 7, 18, 0.78)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "white";
+
+      const cardWidth = 360;
+      const cardHeight = 200;
+      const cardX = (canvas.width - cardWidth) / 2;
+      const cardY = (canvas.height - cardHeight) / 2;
+
+      ctx.fillStyle = "#111a2b";
+      ctx.strokeStyle = "#34445f";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardWidth, cardHeight, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#2b1824";
+      ctx.beginPath();
+      ctx.roundRect(cardX + 24, cardY + 20, 124, 28, 14);
+      ctx.fill();
+
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.arc(cardX + 40, cardY + 34, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "bold 12px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText("GAME OVER", cardX + 52, cardY + 38);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 34px Arial";
       ctx.textAlign = "center";
-      ctx.font = "32px Arial";
-      ctx.fillText("Game Over", canvas.width / 2, canvas.height / 2 - 10);
-      ctx.font = "18px Arial";
-      ctx.fillText("Press R to restart", canvas.width / 2, canvas.height / 2 + 25);
+      ctx.fillText("Game Over", canvas.width / 2, cardY + 88);
+
+      ctx.fillStyle = "#aab5c9";
+      ctx.font = "16px Arial";
+      ctx.fillText(
+       `Score: ${score}   •   Best: ${highScore}`,
+        canvas.width / 2,
+        cardY + 120
+      );
+
+      ctx.fillStyle = "#4f46e5";
+      ctx.beginPath();
+      ctx.roundRect(cardX + 105, cardY + 145, 150, 34, 10);
+      ctx.fill();
+
+      ctx.fillStyle = "white";
+      ctx.font = "bold 14px Arial";
+      ctx.fillText("Press R to restart", canvas.width / 2, cardY + 167);
+
       ctx.textAlign = "left";
     }
-  }
+}
 
   function moveSnake() {
     if (gameOver) return;
