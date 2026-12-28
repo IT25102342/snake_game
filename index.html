@@ -121,6 +121,7 @@
   </main>
 
 <audio id="eat-sound" src="./eat_apple.mp3" preload="auto"></audio>
+<audio id="game-over-sound" src="./game_over.mp3" preload="auto"></audio>
 
 <footer class="site-footer">
   © 2026 Snake Game. All rights reserved.
@@ -139,6 +140,7 @@
   let direction = { x: 1, y: 0 };
   let score = 0;
   const eatSound = document.getElementById("eat-sound");
+  const gameOverSound = document.getElementById("game-over-sound");
   let gameOver = false;
   let speed = 240;
   let gameTimer = null;
@@ -286,6 +288,8 @@
 
     if (hitWall || hitSelf) {
       gameOver = true;
+      gameOverSound.currentTime = 0;
+      gameOverSound.play().catch(() => {});
       draw();
       return;
     }
