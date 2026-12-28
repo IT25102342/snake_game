@@ -173,10 +173,43 @@
     ctx.fillStyle = "#080c09";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "#4caf50";
-    for (const part of snake) {
-      ctx.fillRect(part.x, part.y, cell, cell);
+    snake.forEach((part, index) => {
+  const isHead = index === 0;
+  const inset = 2;
+
+  ctx.fillStyle = isHead
+    ? "#86efac"
+    : (index % 2 === 0 ? "#22c55e" : "#16a34a");
+
+  ctx.strokeStyle = "#14532d";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(
+    part.x + inset,
+    part.y + inset,
+    cell - inset * 2,
+    cell - inset * 2,
+    6
+  );
+  ctx.fill();
+  ctx.stroke();
+
+  if (isHead) {
+    let eyes;
+
+    if (direction.x === 1) eyes = [[14, 6], [14, 14]];
+    else if (direction.x === -1) eyes = [[6, 6], [6, 14]];
+    else if (direction.y === -1) eyes = [[6, 6], [14, 6]];
+    else eyes = [[6, 14], [14, 14]];
+
+    ctx.fillStyle = "#07111a";
+    for (const [eyeX, eyeY] of eyes) {
+      ctx.beginPath();
+      ctx.arc(part.x + eyeX, part.y + eyeY, 2, 0, Math.PI * 2);
+      ctx.fill();
     }
+  }
+});
 
     if (food) {
       ctx.fillStyle = "#e53935";
