@@ -137,6 +137,9 @@
   let direction = { x: 1, y: 0 };
   let score = 0;
   let gameOver = false;
+  let speed = 240;
+  let gameTimer = null;
+
   const scoreLabel = document.getElementById("score");
   const highScoreLabel = document.getElementById("high-score");
   let highScore = Number(localStorage.getItem("snake-high-score")) || 0;
@@ -164,9 +167,12 @@
     ];
     direction = { x: 1, y: 0 };
     score = 0;
+    speed = 240;
     food = randomFood();
     gameOver = false;
     draw();
+    clearInterval(gameTimer);
+    gameTimer = setInterval(moveSnake, speed);
   }
 
   function draw() {
@@ -289,6 +295,12 @@
         highScore = score;
         localStorage.setItem("snake-high-score", String(highScore));
       }
+
+      if (score % 5 === 0 && speed > 30) {
+        speed = Math.max(30, speed - 15);
+        clearInterval(gameTimer);
+        gameTimer = setInterval(moveSnake, speed);
+}
       food = randomFood();
     } else {
       snake.pop();
@@ -321,7 +333,7 @@
   });
 
   draw();
-  setInterval(moveSnake, 120);
+  gameTimer = setInterval(moveSnake, speed);
 </script>
 </body>
 </html>
