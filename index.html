@@ -109,13 +109,66 @@
   font-size: 13px;
   text-align: center;
 }
+  .mobile-controls {
+  display: none;
+}
+
+@media (hover: none), (max-width: 640px) {
+  body {
+    padding-bottom: 80px;
+  }
+
+  .mobile-controls {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    margin: 18px auto 4px;
+  }
+
+  .direction-row {
+    display: flex;
+    gap: 9px;
+  }
+
+  .mobile-controls button {
+    width: 54px;
+    height: 50px;
+    border: 1px solid #3b4c6a;
+    border-radius: 12px;
+    background: #17233a;
+    color: #eef2ff;
+    font-size: 20px;
+    font-weight: bold;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .mobile-controls button:active {
+    background: #4f46e5;
+  }
+
+  .mobile-controls .restart-button {
+    width: 170px;
+    height: 42px;
+    font-size: 14px;
+  }
+}
 </style>
 </head>
 <body>
   <main>
     <h1>Snake Game</h1>
-    <p>Use the arrow keys to move.</p>
+    <p>Use arrow keys or the on-screen controls to move.</p>
     <canvas id="game" width="600" height="400"></canvas>
+    <div class="mobile-controls">
+      <button type="button" data-direction="up" aria-label="Move up">▲</button>
+      <div class="direction-row">
+        <button type="button" data-direction="left" aria-label="Move left">◀</button>
+        <button type="button" data-direction="down" aria-label="Move down">▼</button>
+        <button type="button" data-direction="right" aria-label="Move right">▶</button>
+      </div>
+      <button type="button" id="mobile-restart" class="restart-button">Restart</button>
+    </div>
     <p>Score: <span id="score">0</span></p>
     <p>Highest score: <span id="high-score">0</span></p>
   </main>
@@ -386,6 +439,26 @@
     }
   });
 
+    const touchDirections = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
+  };
+
+  document.querySelectorAll("[data-direction]").forEach(button => {
+    button.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      if (gameOver) return;
+
+      const next = touchDirections[button.dataset.direction];
+      if (next.x !== -direction.x || next.y !== -direction.y) {
+        direction = next;
+      }
+    });
+  });
+
+  document.getElementById("mobile-restart").addEventListener("click", resetGame);
   draw();
   gameTimer = setInterval(moveSnake, speed);
 </script>
