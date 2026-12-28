@@ -218,6 +218,8 @@
   let score = 0;
   const eatSound = document.getElementById("eat-sound");
   const gameOverSound = document.getElementById("game-over-sound");
+  const buttonSound = new Audio("./click-button.mp3");
+  buttonSound.volume = 0.35;
   const pauseToggle = document.getElementById("pause-toggle");
   let paused = false;
   let gameOver = false;
@@ -242,6 +244,11 @@
   }
 
   let food = randomFood();
+
+  function playButtonSound() {
+    buttonSound.currentTime = 0;
+    buttonSound.play().catch(() => {});
+  }
 
   function resetGame() {
     snake = [
@@ -517,6 +524,9 @@
 
   pauseToggle.addEventListener("click", togglePause);
   document.getElementById("mobile-restart").addEventListener("click", resetGame);
+  document.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", playButtonSound);
+  });
   draw();
   gameTimer = setInterval(moveSnake, speed);
 </script>
