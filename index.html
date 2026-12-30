@@ -440,6 +440,7 @@
     speed = startingSpeeds[difficultySelect.value] ?? startingSpeeds.normal;
     food = randomFood();
     started = true;
+    difficultySelect.disabled = true;
     gameOver = false;
     paused = false;
     startButton.hidden = true;
@@ -552,7 +553,7 @@
       ctx.fillStyle = "#aab5c9";
       ctx.font = "16px Arial";
       ctx.fillText(
-        "Choose a difficulty, then press Start Game",
+        "Choose difficulty and press Start. Speed rises every 5 apples.",
         canvas.width / 2,
         canvas.height / 2 + 24
       );
@@ -649,6 +650,7 @@
     if (hitWall || hitSelf) {
       gameOver = true;
       started = false;
+      difficultySelect.disabled = false;
       startButton.hidden = false;
       startButton.textContent = "Play Again";
       pauseToggle.hidden = true;
@@ -674,7 +676,7 @@
         localStorage.setItem("snake-high-score", String(highScore));
       }
 
-      if (score % 5 === 0 && speed > 30) {
+      if (score % 3 === 0 && speed > 30) {
         speed = Math.max(30, speed - 15);
         clearInterval(gameTimer);
         gameTimer = setInterval(moveSnake, speed);
