@@ -125,7 +125,7 @@
     margin: 0 auto;
     border: 1px solid #31415b;
     border-radius: 14px;
-    background: #080c09;
+    background: #245a35;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   }
 
@@ -345,6 +345,7 @@
 
   <script>
   const canvas = document.getElementById("game");
+  const grassImage = new Image();
   const ctx = canvas.getContext("2d");
   const cell = 20;
 
@@ -469,77 +470,181 @@
 
     draw();
   }
-  function draw() {
-    ctx.fillStyle = "#080c09";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  function drawGrassTexture() {
+    if (grassImage.complete && grassImage.naturalWidth > 0) {
+      ctx.drawImage(grassImage, 0, 0, canvas.width, canvas.height);
+      return;
+    }
 
-    snake.forEach((part, index) => {
-  const isHead = index === 0;
-  const inset = 2;
+    const tileSize = 40;
 
-  ctx.fillStyle = isHead
-    ? "#86efac"
-    : (index % 2 === 0 ? "#22c55e" : "#16a34a");
+    for (let y = 0; y < canvas.height; y += tileSize) {
+      for (let x = 0; x < canvas.width; x += tileSize) {
+        if (((x / tileSize) + (y / tileSize)) % 2 === 0) {
+          ctx.fillStyle = "rgb(50,149,20)";
+          ctx.fillRect(x, y, tileSize, tileSize);
+        }
+      }
+    }
 
-  ctx.strokeStyle = "#14532d";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect(
-    part.x + inset,
-    part.y + inset,
-    cell - inset * 2,
-    cell - inset * 2,
-    6
-  );
-  ctx.fill();
-  ctx.stroke();
-
-  if (isHead) {
-    let eyes;
-
-    if (direction.x === 1) eyes = [[14, 6], [14, 14]];
-    else if (direction.x === -1) eyes = [[6, 6], [6, 14]];
-    else if (direction.y === -1) eyes = [[6, 6], [14, 6]];
-    else eyes = [[6, 14], [14, 14]];
-
-    ctx.fillStyle = "#07111a";
-    for (const [eyeX, eyeY] of eyes) {
-      ctx.beginPath();
-      ctx.arc(part.x + eyeX, part.y + eyeY, 2, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.strokeStyle = "rgb(30,140,45)";
+    ctx.lineWidth = 1;
+    for (let y = 12; y < canvas.height; y += 34) {
+      for (let x = 12; x < canvas.width; x += 38) {
+        const offsetX = (x * 13 + y * 7) % 11 - 5;
+        const offsetY = (x * 5 + y * 3) % 7 - 3;
+        ctx.beginPath();
+        ctx.moveTo(x + offsetX, y + offsetY + 3);
+        ctx.lineTo(x + offsetX - 2, y + offsetY - 2);
+        ctx.moveTo(x + offsetX, y + offsetY + 3);
+        ctx.lineTo(x + offsetX + 3, y + offsetY - 3);
+        ctx.stroke();
+      }
     }
   }
-});
+  function draw() {
+    ctx.fillStyle = "#166512";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawGrassTexture();
 
+    snake.forEach((part, index) => {
+      const isHead = index === 0;
+      const inset = 1.5;
+      const bodyGradient = ctx.createLinearGradient(
+        part.x,
+        part.y,
+        part.x + cell,
+        part.y + cell
+      );
+
+      bodyGradient.addColorStop(0, isHead ? "#bfdbfe" : "#60a5fa");
+      bodyGradient.addColorStop(0.5, isHead ? "#60a5fa" : "#2563eb");
+      bodyGradient.addColorStop(1, isHead ? "#2563eb" : "#1e40af");
+
+      ctx.save();
+      ctx.shadowColor = "rgba(7, 20, 48, 0.45)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = bodyGradient;
+      ctx.strokeStyle = isHead ? "#1e40af" : "#1e3a8a";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(
+        part.x + inset,
+        part.y + inset,
+        cell - inset * 2,
+        cell - inset * 2,
+        7
+      );
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 1;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(part.x + 5, part.y + 4);
+      ctx.quadraticCurveTo(part.x + 9, part.y + 2, part.x + 13, part.y + 5);
+      ctx.stroke();
+
+      if (isHead) {
+        let eyes;
+
+        if (direction.x === 1) eyes = [[14, 6], [14, 14]];
+        else if (direction.x === -1) eyes = [[6, 6], [6, 14]];
+        else if (direction.y === -1) eyes = [[6, 6], [14, 6]];
+        else eyes = [[6, 14], [14, 14]];
+
+        for (const [eyeX, eyeY] of eyes) {
+          ctx.fillStyle = "#eff6ff";
+          ctx.beginPath();
+          ctx.arc(part.x + eyeX, part.y + eyeY, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(
+            part.x + eyeX + direction.x * 0.7,
+            part.y + eyeY + direction.y * 0.7,
+            1.2,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    });
     if (food) {
-  const x = food.x;
-  const y = food.y;
+      const x = food.x;
+      const y = food.y;
 
-  // Apple
-  ctx.fillStyle = "#ef4444";
-  ctx.beginPath();
-  ctx.moveTo(x + 10, y + 18);
-  ctx.bezierCurveTo(x + 6, y + 18, x + 3, y + 14, x + 3, y + 10);
-  ctx.bezierCurveTo(x + 3, y + 6, x + 7, y + 5, x + 10, y + 8);
-  ctx.bezierCurveTo(x + 13, y + 5, x + 17, y + 6, x + 17, y + 10);
-  ctx.bezierCurveTo(x + 17, y + 14, x + 14, y + 18, x + 10, y + 18);
-  ctx.fill();
+      ctx.save();
 
-  // Stem
-  ctx.strokeStyle = "#a16207";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x + 10, y + 7);
-  ctx.lineTo(x + 11, y + 3);
-  ctx.stroke();
+      // Stem and leaf sit behind the apple.
+      ctx.strokeStyle = "#7c3f16";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 8);
+      ctx.lineTo(x + 11, y + 3);
+      ctx.stroke();
 
-  // Leaf
-  ctx.fillStyle = "#4ade80";
-  ctx.beginPath();
-  ctx.ellipse(x + 14, y + 5, 3, 1.5, -0.4, 0, Math.PI * 2);
-  ctx.fill();
-}
+      const leafGradient = ctx.createLinearGradient(x + 12, y + 6, x + 17, y + 2);
+      leafGradient.addColorStop(0, "#5edc61");
+      leafGradient.addColorStop(1, "#05300a");
+      ctx.fillStyle = leafGradient;
+      ctx.beginPath();
+      ctx.moveTo(x + 11, y + 5);
+      ctx.quadraticCurveTo(x + 13, y + 1, x + 17, y + 3);
+      ctx.quadraticCurveTo(x + 16, y + 6, x + 11, y + 5);
+      ctx.fill();
 
+      ctx.strokeStyle = "rgba(240, 253, 244, 0.7)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x + 12, y + 5);
+      ctx.lineTo(x + 16, y + 3);
+      ctx.stroke();
+
+      const appleGradient = ctx.createRadialGradient(
+        x + 7,
+        y + 8,
+        1,
+        x + 11,
+        y + 12,
+        11
+      );
+      appleGradient.addColorStop(0, "#ca4646");
+      appleGradient.addColorStop(0.5, "#780d0d");
+      appleGradient.addColorStop(1, "#630808");
+
+      ctx.shadowColor = "rgba(28,5,8,0.42)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = appleGradient;
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 18);
+      ctx.bezierCurveTo(x + 6, y + 18, x + 3, y + 14, x + 3, y + 10);
+      ctx.bezierCurveTo(x + 3, y + 6, x + 7, y + 5, x + 10, y + 8);
+      ctx.bezierCurveTo(x + 13, y + 5, x + 17, y + 6, x + 17, y + 10);
+      ctx.bezierCurveTo(x + 17, y + 14, x + 14, y + 18, x + 10, y + 18);
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = "rgba(255, 235, 235, 0.72)";
+      ctx.beginPath();
+      ctx.ellipse(x + 7, y + 10, 1.4, 3, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
     scoreLabel.textContent = score;
     highScoreLabel.textContent = highScore;
 
@@ -579,7 +684,7 @@
       const cardX = (canvas.width - cardWidth) / 2;
       const cardY = (canvas.height - cardHeight) / 2;
 
-      ctx.fillStyle = "#111a2b";
+      ctx.fillStyle = "#0d1827";
       ctx.strokeStyle = "#34445f";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -760,6 +865,8 @@
   document.querySelectorAll("button").forEach(button => {
     button.addEventListener("click", playButtonSound);
   });
+  grassImage.addEventListener("load", draw);
+  grassImage.src = "./grass-background.png";
   draw();
 </script>
 </body>
