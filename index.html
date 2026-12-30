@@ -156,24 +156,29 @@
   .game-actions {
   display: flex;
   justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
   margin: 14px auto;
 }
 
-  #pause-toggle {
-    min-width: 140px;
-    padding: 11px 20px;
-    border: 1px solid #5965e8;
-    border-radius: 10px;
-    background: #4f46e5;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
+#pause-toggle,
+#sound-toggle {
+  min-width: 140px;
+  padding: 11px 20px;
+  border: 1px solid #5965e8;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-  #pause-toggle:hover {
-    background: #6259f0;
+#pause-toggle:hover,
+#sound-toggle:hover {
+  background: #6259f0;
 }
+
 </style>
 </head>
 <body>
@@ -183,6 +188,7 @@
     <canvas id="game" width="600" height="400"></canvas>
     <div class="game-actions">
       <button type="button" id="pause-toggle">Pause</button>
+      <button type="button" id="sound-toggle" aria-pressed="true">Sound: On</button>
     </div>
     <div class="mobile-controls">
       <button type="button" data-direction="up" aria-label="Move up">▲</button>
@@ -221,6 +227,7 @@
   const buttonSound = new Audio("./click-button.mp3");
   buttonSound.volume = 0.35;
   const pauseToggle = document.getElementById("pause-toggle");
+  const soundToggle = document.getElementById("sound-toggle");
   let paused = false;
   let gameOver = false;
   let speed = 240;
@@ -229,6 +236,26 @@
   const scoreLabel = document.getElementById("score");
   const highScoreLabel = document.getElementById("high-score");
   let highScore = Number(localStorage.getItem("snake-high-score")) || 0;
+
+    let soundsEnabled =
+        localStorage.getItem("snake-sounds-enabled") !== "false";
+
+  function updateSoundToggle() {
+    eatSound.muted = !soundsEnabled;
+    gameOverSound.muted = !soundsEnabled;
+    buttonSound.muted = !soundsEnabled;
+
+    soundToggle.textContent = soundsEnabled ? "Sound: On" : "Sound: Off";
+    soundToggle.setAttribute("aria-pressed", String(soundsEnabled));
+  }
+
+  function toggleSound() {
+    soundsEnabled = !soundsEnabled;
+    localStorage.setItem("snake-sounds-enabled", String(soundsEnabled));
+    updateSoundToggle();
+  }
+
+  updateSoundToggle();
 
   function randomFood() {
     const emptyCells = [];
@@ -522,6 +549,7 @@
     });
   });
 
+  soundToggle.addEventListener("click", toggleSound);
   pauseToggle.addEventListener("click", togglePause);
   document.getElementById("mobile-restart").addEventListener("click", resetGame);
   document.querySelectorAll("button").forEach(button => {
