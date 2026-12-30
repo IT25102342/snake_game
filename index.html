@@ -227,7 +227,8 @@
     margin: 14px auto;
   }
 
-  #pause-toggle {
+  #pause-toggle,
+  #start-game {
     min-width: 140px;
     padding: 11px 20px;
     border: 1px solid #5965e8;
@@ -239,7 +240,8 @@
     cursor: pointer;
   }
 
-  #pause-toggle:hover {
+  #pause-toggle:hover,
+  #start-game:hover {
     background: #6259f0;
   }
 
@@ -280,7 +282,8 @@
     </div>
     <canvas id="game" width="600" height="400"></canvas>
     <div class="game-actions">
-      <button type="button" id="pause-toggle">Pause</button>
+      <button type="button" id="start-game">Start Game</button>
+      <button type="button" id="pause-toggle" hidden disabled>Pause</button>
 
       <button
         type="button"
@@ -320,14 +323,14 @@
         </svg>
       </button>
     </div>
-    <div class="mobile-controls">
+    <div class="mobile-controls" hidden>
       <button type="button" data-direction="up" aria-label="Move up">▲</button>
       <div class="direction-row">
         <button type="button" data-direction="left" aria-label="Move left">◀</button>
         <button type="button" data-direction="down" aria-label="Move down">▼</button>
         <button type="button" data-direction="right" aria-label="Move right">▶</button>
       </div>
-      <button type="button" id="mobile-restart" class="restart-button">Restart</button>
+      <button type="button" id="mobile-restart" class="restart-button" hidden>Restart</button>
     </div>
     <p>Score: <span id="score">0</span></p>
     <p>Highest score: <span id="high-score">0</span></p>
@@ -356,10 +359,14 @@
   const gameOverSound = document.getElementById("game-over-sound");
   const buttonSound = new Audio("./click-button.mp3");
   buttonSound.volume = 0.35;
+  const startButton = document.getElementById("start-game");
   const pauseToggle = document.getElementById("pause-toggle");
+  const mobileControls = document.querySelector(".mobile-controls");
+  const mobileRestart = document.getElementById("mobile-restart");
   const soundToggle = document.getElementById("sound-toggle");
   const soundOnIcon = document.getElementById("sound-on-icon");
   const soundOffIcon = document.getElementById("sound-off-icon");
+  let started = false;
   let paused = false;
   let gameOver = false;
   const difficultySelect = document.getElementById("difficulty");
@@ -432,17 +439,22 @@
     score = 0;
     speed = startingSpeeds[difficultySelect.value] ?? startingSpeeds.normal;
     food = randomFood();
+    started = true;
     gameOver = false;
     paused = false;
+    startButton.hidden = true;
+    pauseToggle.hidden = false;
     pauseToggle.textContent = "Pause";
     pauseToggle.disabled = false;
-    draw();
+    mobileControls.hidden = false;
+    mobileRestart.hidden = false;
     clearInterval(gameTimer);
     gameTimer = setInterval(moveSnake, speed);
+    draw();
   }
 
   function togglePause() {
-    if (gameOver) return;
+    if (!started || gameOver) return;
 
     paused = !paused;
 
@@ -456,7 +468,6 @@
 
     draw();
   }
-
   function draw() {
     ctx.fillStyle = "#080c09";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -531,6 +542,23 @@
     scoreLabel.textContent = score;
     highScoreLabel.textContent = highScore;
 
+    if (!started && !gameOver) {
+      ctx.fillStyle = "rgba(3, 7, 18, 0.76)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "center";
+      ctx.font = "bold 34px Arial";
+      ctx.fillText("Ready to play", canvas.width / 2, canvas.height / 2 - 8);
+      ctx.fillStyle = "#aab5c9";
+      ctx.font = "16px Arial";
+      ctx.fillText(
+        "Choose a difficulty, then press Start Game",
+        canvas.width / 2,
+        canvas.height / 2 + 24
+      );
+      ctx.textAlign = "left";
+    }
+
     if (paused && !gameOver) {
       ctx.fillStyle = "rgba(3, 7, 18, 0.78)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -600,7 +628,7 @@
 }
 
   function moveSnake() {
-    if (gameOver) return;
+    if (!started || gameOver) return;
 
     const head = {
       x: snake[0].x + direction.x * cell,
@@ -620,6 +648,13 @@
 
     if (hitWall || hitSelf) {
       gameOver = true;
+      started = false;
+      startButton.hidden = false;
+      startButton.textContent = "Play Again";
+      pauseToggle.hidden = true;
+      pauseToggle.disabled = true;
+      mobileControls.hidden = true;
+      mobileRestart.hidden = true;
       clearInterval(gameTimer);
       pauseToggle.disabled = true;
       gameOverSound.currentTime = 0;
@@ -658,6 +693,14 @@
       return;
     }
 
+    if (!started) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        resetGame();
+      }
+      return;
+    }
+
     const moves = {
       ArrowUp: { x: 0, y: -1 },
       ArrowDown: { x: 0, y: 1 },
@@ -685,7 +728,7 @@
   document.querySelectorAll("[data-direction]").forEach(button => {
     button.addEventListener("pointerdown", event => {
       event.preventDefault();
-      if (gameOver) return;
+      if (!started || gameOver) return;
 
       const next = touchDirections[button.dataset.direction];
       if (next.x !== -direction.x || next.y !== -direction.y) {
@@ -702,20 +745,20 @@
       startingSpeeds[difficultySelect.value] ?? startingSpeeds.normal;
     speed = Math.max(30, startingSpeed - Math.floor(score / 5) * 15);
 
-    if (!paused && !gameOver) {
+    if (started && !paused && !gameOver) {
       clearInterval(gameTimer);
       gameTimer = setInterval(moveSnake, speed);
     }
   });
 
+  startButton.addEventListener("click", resetGame);
   soundToggle.addEventListener("click", toggleSound);
   pauseToggle.addEventListener("click", togglePause);
-  document.getElementById("mobile-restart").addEventListener("click", resetGame);
+  mobileRestart.addEventListener("click", resetGame);
   document.querySelectorAll("button").forEach(button => {
     button.addEventListener("click", playButtonSound);
   });
   draw();
-  gameTimer = setInterval(moveSnake, speed);
 </script>
 </body>
 </html>
