@@ -584,6 +584,9 @@
       const y = food.y;
 
       ctx.save();
+      ctx.translate(x + cell / 2, y + cell / 2);
+      ctx.scale(1.2, 1.2);
+      ctx.translate(-(x + cell / 2), -(y + cell / 2));
 
       // Stem and leaf sit behind the apple.
       ctx.strokeStyle = "#7c3f16";
