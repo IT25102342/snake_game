@@ -53,6 +53,71 @@
     color: #aab5c9;
   }
 
+  .difficulty-control {
+    width: min(100%, 600px);
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    color: #aab5c9;
+    font-size: 14px;
+  }
+
+  .difficulty-control select {
+    min-width: 150px;
+    padding: 9px 12px;
+    border: 1px solid #3b4c6a;
+    border-radius: 10px;
+    background: #121c2e;
+    color: #eef2ff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .difficulty-control select:focus-visible {
+    outline: 2px solid #7c8cff;
+    outline-offset: 2px;
+  }
+
+  .difficulty-control select {
+    transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+  }
+
+  .difficulty-control select[data-difficulty="easy"] {
+    color: #4ade80;
+    border-color: #22c55e;
+    background: #10251b;
+  }
+
+  .difficulty-control select[data-difficulty="normal"] {
+    color: #facc15;
+    border-color: #eab308;
+    background: #28220d;
+  }
+
+  .difficulty-control select[data-difficulty="hard"] {
+    color: #f87171;
+    border-color: #ef4444;
+    background: #2b1518;
+  }
+
+  .difficulty-control option {
+    background: #111a2b;
+  }
+
+  .difficulty-control option[value="easy"] {
+    color: #4ade80;
+  }
+
+  .difficulty-control option[value="normal"] {
+    color: #facc15;
+  }
+
+  .difficulty-control option[value="hard"] {
+    color: #f87171;
+  }
+
   canvas {
     display: block;
     width: min(100%, 600px);
@@ -205,6 +270,14 @@
   <main>
     <h1>Snake Game</h1>
     <p>Use arrow keys or the on-screen controls to move.</p>
+    <div class="difficulty-control">
+      <label for="difficulty">Difficulty level</label>
+      <select id="difficulty" aria-label="Choose difficulty level" data-difficulty="normal">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
     <canvas id="game" width="600" height="400"></canvas>
     <div class="game-actions">
       <button type="button" id="pause-toggle">Pause</button>
@@ -289,7 +362,9 @@
   const soundOffIcon = document.getElementById("sound-off-icon");
   let paused = false;
   let gameOver = false;
-  let speed = 240;
+  const difficultySelect = document.getElementById("difficulty");
+  const startingSpeeds = { easy: 320, normal: 240, hard: 160 };
+  let speed = startingSpeeds[difficultySelect.value] ?? startingSpeeds.normal;
   let gameTimer = null;
 
   const scoreLabel = document.getElementById("score");
@@ -355,7 +430,7 @@
     ];
     direction = { x: 1, y: 0 };
     score = 0;
-    speed = 240;
+    speed = startingSpeeds[difficultySelect.value] ?? startingSpeeds.normal;
     food = randomFood();
     gameOver = false;
     paused = false;
@@ -617,6 +692,20 @@
         direction = next;
       }
     });
+  });
+
+  difficultySelect.dataset.difficulty = difficultySelect.value;
+
+  difficultySelect.addEventListener("change", () => {
+    difficultySelect.dataset.difficulty = difficultySelect.value;
+    const startingSpeed =
+      startingSpeeds[difficultySelect.value] ?? startingSpeeds.normal;
+    speed = Math.max(30, startingSpeed - Math.floor(score / 5) * 15);
+
+    if (!paused && !gameOver) {
+      clearInterval(gameTimer);
+      gameTimer = setInterval(moveSnake, speed);
+    }
   });
 
   soundToggle.addEventListener("click", toggleSound);
