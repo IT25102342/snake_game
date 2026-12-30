@@ -153,32 +153,52 @@
     font-size: 14px;
   }
 }
-  .game-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 14px auto;
-}
+    .game-actions {
+    position: relative;
+    width: min(100%, 600px);
+    min-height: 46px;
+    display: flex;
+    justify-content: center;
+    margin: 14px auto;
+  }
 
-#pause-toggle,
-#sound-toggle {
-  min-width: 140px;
-  padding: 11px 20px;
-  border: 1px solid #5965e8;
-  border-radius: 10px;
-  background: #4f46e5;
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
+  #pause-toggle {
+    min-width: 140px;
+    padding: 11px 20px;
+    border: 1px solid #5965e8;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
 
-#pause-toggle:hover,
-#sound-toggle:hover {
-  background: #6259f0;
-}
+  #pause-toggle:hover {
+    background: #6259f0;
+  }
 
+  #sound-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    padding: 10px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #3b4c6a;
+    border-radius: 14px;
+    background: #17233a;
+    color: #eef2ff;
+    cursor: pointer;
+  }
+
+  #sound-toggle:hover {
+    background: #263750;
+  }
 </style>
 </head>
 <body>
@@ -188,7 +208,44 @@
     <canvas id="game" width="600" height="400"></canvas>
     <div class="game-actions">
       <button type="button" id="pause-toggle">Pause</button>
-      <button type="button" id="sound-toggle" aria-pressed="true">Sound: On</button>
+
+      <button
+        type="button"
+        id="sound-toggle"
+        aria-label="Mute game sounds"
+        aria-pressed="true"
+        title="Mute game sounds"
+      >
+        <svg
+          id="sound-on-icon"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 5a10 10 0 0 1 0 14" />
+        </svg>
+
+        <svg
+          id="sound-off-icon"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+          style="display: none"
+        >
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M16 9l6 6M22 9l-6 6" />
+        </svg>
+      </button>
     </div>
     <div class="mobile-controls">
       <button type="button" data-direction="up" aria-label="Move up">▲</button>
@@ -228,6 +285,8 @@
   buttonSound.volume = 0.35;
   const pauseToggle = document.getElementById("pause-toggle");
   const soundToggle = document.getElementById("sound-toggle");
+  const soundOnIcon = document.getElementById("sound-on-icon");
+  const soundOffIcon = document.getElementById("sound-off-icon");
   let paused = false;
   let gameOver = false;
   let speed = 240;
@@ -237,22 +296,33 @@
   const highScoreLabel = document.getElementById("high-score");
   let highScore = Number(localStorage.getItem("snake-high-score")) || 0;
 
-    let soundsEnabled =
+    let soundsEnabled = true;
+    try {
+      soundsEnabled =
         localStorage.getItem("snake-sounds-enabled") !== "false";
+    } catch {}
 
   function updateSoundToggle() {
     eatSound.muted = !soundsEnabled;
     gameOverSound.muted = !soundsEnabled;
     buttonSound.muted = !soundsEnabled;
 
-    soundToggle.textContent = soundsEnabled ? "Sound: On" : "Sound: Off";
+    soundOnIcon.style.display = soundsEnabled ? "block" : "none";
+    soundOffIcon.style.display = soundsEnabled ? "none" : "block";
+
+    const label = soundsEnabled ? "Mute game sounds" : "Turn game sounds on";
+    soundToggle.setAttribute("aria-label", label);
+    soundToggle.setAttribute("title", label);
     soundToggle.setAttribute("aria-pressed", String(soundsEnabled));
   }
 
   function toggleSound() {
     soundsEnabled = !soundsEnabled;
-    localStorage.setItem("snake-sounds-enabled", String(soundsEnabled));
     updateSoundToggle();
+
+    try {
+      localStorage.setItem("snake-sounds-enabled", String(soundsEnabled));
+    } catch {}
   }
 
   updateSoundToggle();
